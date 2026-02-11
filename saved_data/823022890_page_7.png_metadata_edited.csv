@@ -1,0 +1,14 @@
+﻿,key,value,standard_label,confidence
+0,Patient's name/Họ tên bệnh nhân,DO PHUC THANH,Patient_name,0.9
+1,Date of birth (dd/mm/yy)/Ngày sinh,05/11/2019,Bill_Date,0.9
+2,GEN,M,Gender,0.9
+3,HRN,17209519 - CC021,,0.9
+4,Provider_Name,L'HÔPITAL FRANÇAIS DE HANOI,Provider_Name,0.9
+5,Provider_Address,"#1 Phuong Mai Street, Dong Da District, Ha Noi, Viet Nam",Provider_Address,0.9
+6,Tel,(84-24) 35 77 11 00,Provider_Phone,0.9
+7,Fax,(84-24) 35 76 44 43,,0.9
+8,Emergency,(84-24) 3574 11 11,,0.9
+9,Date/Ngày,4/08/2023,Bill_Date,0.9
+10,Attending doctor/Bác sĩ,TS. BS. Hồ Thu Mai,Doctor_name,0.9
+11,Website,www.hfh.com.vn,Website,0.9
+12,Provider_Email,contact@hfh.com.vn,Provider_Email,0.9
