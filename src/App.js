@@ -1,13 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import './styles/App.css';
 import Navigation from './components/Navigation';
 import ImagePreview from './components/ImagePreview';
 import DataTable from './components/DataTable';
+import Login from './components/Login';
 import axios from 'axios';
 
-const API_BASE_URL = `http://${window.location.hostname}:8001/api`;
+const API_BASE_URL = window.location.port === '3000'
+  ? `http://${window.location.hostname}:8001/api`  // Dev mode (npm start)
+  : '/api';                                         // Production (Nginx proxy)
+const TOKEN_KEY = 'validator_auth_token';
 
 const App = () => {
+  // Auth state
+  const [token, setToken] = useState(localStorage.getItem(TOKEN_KEY));
+  const [user, setUser] = useState(null);
+  const [authError, setAuthError] = useState('');
+  const [authChecking, setAuthChecking] = useState(true);
+
+  // App state
   const [documents, setDocuments] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [dataType, setDataType] = useState('metadata');
@@ -19,12 +30,89 @@ const App = () => {
   const [error, setError] = useState(null);
   const [successMessage, setSuccessMessage] = useState('');
 
-  // Fetch list of documents on mount
+  // Axios instance with auth token interceptor
+  const api = useMemo(() => {
+    const instance = axios.create({ baseURL: API_BASE_URL });
+
+    instance.interceptors.request.use((config) => {
+      const currentToken = localStorage.getItem(TOKEN_KEY);
+      if (currentToken) {
+        config.headers.Authorization = `Bearer ${currentToken}`;
+      }
+      return config;
+    });
+
+    instance.interceptors.response.use(
+      (response) => response,
+      (err) => {
+        if (err.response && err.response.status === 401) {
+          localStorage.removeItem(TOKEN_KEY);
+          setToken(null);
+          setUser(null);
+        }
+        return Promise.reject(err);
+      }
+    );
+
+    return instance;
+  }, []);
+
+  // Verify existing token on mount
   useEffect(() => {
+    const verifyToken = async () => {
+      if (!token) {
+        setAuthChecking(false);
+        return;
+      }
+      try {
+        const response = await api.get('/auth/verify');
+        if (response.data.success) {
+          setUser(response.data.username);
+        } else {
+          localStorage.removeItem(TOKEN_KEY);
+          setToken(null);
+        }
+      } catch {
+        localStorage.removeItem(TOKEN_KEY);
+        setToken(null);
+      } finally {
+        setAuthChecking(false);
+      }
+    };
+    verifyToken();
+  }, [token, api]);
+
+  // Login handler
+  const handleLogin = async (username, password) => {
+    try {
+      setAuthError('');
+      const response = await axios.post(`${API_BASE_URL}/auth/login`, { username, password });
+      if (response.data.success) {
+        localStorage.setItem(TOKEN_KEY, response.data.token);
+        setToken(response.data.token);
+        setUser(response.data.username);
+      }
+    } catch (err) {
+      setAuthError(err.response?.data?.error || 'Login failed. Please try again.');
+    }
+  };
+
+  // Logout handler
+  const handleLogout = () => {
+    localStorage.removeItem(TOKEN_KEY);
+    setToken(null);
+    setUser(null);
+    setDocuments([]);
+  };
+
+  // Fetch list of documents
+  useEffect(() => {
+    if (!user) return;
+
     const fetchDocuments = async () => {
       try {
         setLoading(true);
-        const response = await axios.get(`${API_BASE_URL}/documents/list`);
+        const response = await api.get('/documents/list');
         if (response.data.success) {
           setDocuments(response.data.documents);
           setError(null);
@@ -39,11 +127,11 @@ const App = () => {
     };
 
     fetchDocuments();
-  }, []);
+  }, [user, api]);
 
   // Load current document data
   useEffect(() => {
-    if (documents.length === 0 || currentIndex >= documents.length) return;
+    if (!user || documents.length === 0 || currentIndex >= documents.length) return;
 
     const loadDocument = async () => {
       try {
@@ -51,9 +139,8 @@ const App = () => {
         const currentDoc = documents[currentIndex];
         const imageName = currentDoc.imageName;
 
-        // Fetch data
-        const dataResponse = await axios.get(`${API_BASE_URL}/documents/${imageName}`);
-        const imageResponse = await axios.get(`${API_BASE_URL}/documents/${imageName}/image`);
+        const dataResponse = await api.get(`/documents/${imageName}`);
+        const imageResponse = await api.get(`/documents/${imageName}/image`);
 
         if (dataResponse.data.success && imageResponse.data.success) {
           setMetadataData(dataResponse.data.metadata || []);
@@ -72,29 +159,35 @@ const App = () => {
     };
 
     loadDocument();
-  }, [documents, currentIndex]);
+  }, [documents, currentIndex, user, api]);
 
   const handleSave = async (imageName, dataType, data, headerRow) => {
     try {
-      const response = await axios.post(`${API_BASE_URL}/documents/${imageName}/save`, {
-        dataType,
-        data
-      });
+      const response = await api.post(`/documents/${imageName}/save`, { dataType, data });
 
       if (!response.data.success) {
         setError(response.data.error);
         return false;
       }
 
-      // If table_info save includes header row, save it separately
       if (dataType === 'table_info' && headerRow) {
-        const headerResponse = await axios.post(`${API_BASE_URL}/documents/${imageName}/save`, {
+        const headerResponse = await api.post(`/documents/${imageName}/save`, {
           dataType: 'header',
           data: [headerRow]
         });
         if (!headerResponse.data.success) {
           setError(headerResponse.data.error);
           return false;
+        }
+      }
+
+      // Update local state so toggling back shows saved data
+      if (dataType === 'metadata') {
+        setMetadataData(data);
+      } else if (dataType === 'table_info') {
+        setTableData(data);
+        if (headerRow) {
+          setHeaderData([headerRow]);
         }
       }
 
@@ -110,6 +203,16 @@ const App = () => {
     setSuccessMessage(message);
     setTimeout(() => setSuccessMessage(''), 3000);
   };
+
+  // Auth checking screen
+  if (authChecking) {
+    return <div className="loading">Checking authentication...</div>;
+  }
+
+  // Login screen
+  if (!token || !user) {
+    return <Login onLogin={handleLogin} error={authError} />;
+  }
 
   const currentData = dataType === 'metadata' ? metadataData : tableData;
   const imageName = documents.length > 0 ? documents[currentIndex]?.imageName : '';
@@ -138,6 +241,8 @@ const App = () => {
         onPrevious={() => setCurrentIndex(Math.max(0, currentIndex - 1))}
         onNext={() => setCurrentIndex(Math.min(documents.length - 1, currentIndex + 1))}
         onJump={(index) => setCurrentIndex(index)}
+        user={user}
+        onLogout={handleLogout}
       />
 
       <div className="main-content">

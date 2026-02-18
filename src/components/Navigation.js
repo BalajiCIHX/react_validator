@@ -1,6 +1,6 @@
 import React from 'react';
 
-const Navigation = ({ currentIndex, totalDocuments, imageName, documents, onPrevious, onNext, onJump }) => {
+const Navigation = ({ currentIndex, totalDocuments, imageName, documents, onPrevious, onNext, onJump, user, onLogout }) => {
   return (
     <div className="navbar">
       <button
@@ -34,6 +34,13 @@ const Navigation = ({ currentIndex, totalDocuments, imageName, documents, onPrev
       <div className="nav-counter">
         {currentIndex + 1} / {totalDocuments}
       </div>
+
+      {user && (
+        <div className="nav-user-section">
+          <span className="nav-username">{user}</span>
+          <button className="nav-logout-button" onClick={onLogout}>Logout</button>
+        </div>
+      )}
     </div>
   );
 };

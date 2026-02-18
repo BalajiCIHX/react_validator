@@ -1,0 +1,18 @@
+FROM node:16-alpine AS build
+
+WORKDIR /app
+
+# Copy package files and install all deps (need devDeps for react-scripts build)
+COPY package.json package-lock.json ./
+RUN npm ci
+
+# Copy source and build
+COPY public/ ./public/
+COPY src/ ./src/
+RUN npm run build
+
+# Output stage — just the build artifacts
+FROM alpine:3.18
+COPY --from=build /app/build /app/build
+# This container only holds the build output; nginx will copy from it
+CMD ["echo", "Frontend build complete"]

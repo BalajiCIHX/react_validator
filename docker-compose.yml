@@ -1,0 +1,48 @@
+version: "3.3"
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      - PORT=8001
+      - HOST=0.0.0.0
+      - METADATA_CSV_PATH=/data/metadata/
+      - IMAGES_PATH=/data/images/
+      - EDITED_DATA_SAVE_PATH=/data/saved_data/
+      - CORS_ORIGIN=*
+      - JWT_SECRET=react-validator-secret-key-change-in-production
+      - JWT_EXPIRES_IN=7d
+      - DEFAULT_USERNAME=admin
+      - DEFAULT_PASSWORD=Ihx_Balaji
+    volumes:
+      - /mnt/ihxaidata01/balajic/manulife/Batch01/master_dir/:/data/metadata/:ro
+      - /mnt/ihxaidata01/nithilanv/multilang/vietnamese/MR_Superset/:/data/images/:ro
+      - ./saved_data:/data/saved_data
+      - ./server/users.json:/app/server/users.json
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    volumes:
+      - frontend_build:/app/build
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - frontend_build:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped
+
+volumes:
+  frontend_build:

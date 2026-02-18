@@ -140,3 +140,18 @@ Download as CSV (optional)
  cd /home/balajic/claude/react_validator HOST=0.0.0.0 PORT=8000 npm run dev
 
  This uses "concurrently" to launch both backend and frontend together.
+
+
+# Docker
+# Start
+docker-compose up -d
+
+# Stop
+docker-compose down
+
+# Rebuild after code changes
+docker-compose up --build -d
+
+# View logs
+docker-compose logs -f
+Dev mode still works — App.js auto-detects: if port is 3000 (npm start), it hits http://hostname:8001/api directly. In production (Nginx), it uses relative /api
