@@ -1,12 +1,24 @@
 ﻿,key,value,standard_label,confidence
-0,BỆNH VIỆN MẮT HÀ ĐÔNG,,Provider_Name,0.9
+0,BỆNH VIỆN MẮT HÀ ĐÔNG,BỆNH VIỆN MẮT HÀ ĐÔNG,Provider_Name,0.9
 1,Mã số thuế,0500555112,GST_Code,0.9
 2,Đ/C,"2D Nguyễn Viết Xuân, Phường Quang Trung, Quận Hà Đông, Thành phố Hà Nội",Provider_Address,0.9
-3,Họ tên người mua hàng,NGUYỄN THỊ THẢO,Patient_name,0.9
-4,Địa chỉ,"Phường Khương Trung, Quận Thanh Xuân, Tp. Hà Nội",Patient_Address,0.9
-5,Ngày,2023-02-17,Bill_Date,0.9
-6,Số HĐ,2607,Invoice_Number,0.9
-,,,,
-7,"Cộng tiền bán hàng hóa, dịch vụ",487.500,Grand_Total,0.9
-,Mã số thuế,,,
-,,,,
+3,Điện thoại,,Provider_Phone,
+4,HÓA ĐƠN BÁN HÀNG,,Invoice_Type,
+5,Bản thể hiện của hóa đơn điện tử,,Invoice_Type,
+6,Họ tên người mua hàng,NGUYỄN THỊ THẢO,Patient_name,0.9
+7,Tên đơn vị,,Buyer_company_name,
+8,Mã số thuế,,GST_Code,
+9,Địa chỉ,"Phường Khương Trung, Quận Thanh Xuân, Tp. Hà Nội",Patient_Address,0.9
+10,Ngày,17/02/2023,Invoice_Date,0.9
+11,Ký hiệu,,Invoice_Code,
+12,Số HĐ,2607,Invoice_No,0.9
+13,Hình thức thanh toán,TM,Payment_method,
+14,Số tài khoản,,Bank_account_number,
+15,"Cộng tiền bán hàng hóa, dịch vụ",487.500,Total_Amount,0.9
+16,Số tiền viết bằng chữ,Bốn trăm tám mươi bảy nghìn năm trăm đồng,Amount_in_words,
+17,Signature,True,Signature,
+18,Mã của cơ quan thuế,008A143851083B40DCBD18E6A1C6C0D01F,Tax_authority_code,
+19,Đơn vị cung cấp dịch vụ Hóa đơn điện tử,Tập đoàn Công nghiệp - Viễn thông Quân đội (Viettel),E_invoice_service_provider,
+20,MST,0100109106,GST_Code,
+21,Tra cứu hóa đơn điện tử tại Website,https://vinvoice.viettel.vn/utilities/invoice-search,Link_Access,
+22,Mã số bí mật,C669NY43MXD69NL,Passcode,
